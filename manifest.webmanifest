@@ -1,0 +1,11 @@
+{
+  "name": "MealMate – Free Meal Planner",
+  "short_name": "MealMate",
+  "description": "A free weekly meal planner and shopping list.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#176b57",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

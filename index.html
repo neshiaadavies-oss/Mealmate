@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b57">
+<meta name="description" content="MealMate is a free meal planner and shopping list.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>MealMate – Free Meal Planner</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#19352e;background:#f4f8f5}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}
+header{background:linear-gradient(130deg,#145d50,#399779);color:white;border-radius:22px;padding:26px;margin:8px 0 18px}
+header .eyebrow{font-size:.75rem;letter-spacing:.12em;font-weight:700;opacity:.9}
+h1{font-size:2rem;margin:5px 0}header p{margin:5px 0 0}
+.panel{background:white;border:1px solid #e1ebe4;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 15px #173e2810}
+h2{font-size:1.2rem;margin:0 0 6px}.muted{color:#61766c;font-size:.9rem;margin:4px 0}
+button,input{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;font-weight:650;cursor:pointer}
+.primary{background:#217d63;color:white}.soft{background:#e8f3ed;color:#205c49}.tabs,.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tabs button.active{background:#217d63;color:white}
+.suggestion{background:#f0f6f1;border-radius:14px;padding:16px;margin-top:14px}
+.suggestion h3{font-size:1.25rem;margin:5px 0}.full{width:100%;margin-top:12px}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.day{background:#f0f6f1;border-radius:13px;padding:12px;min-width:0}.day strong{display:block}.day p{font-size:.85rem;min-height:2.4em;margin:7px 0;color:#61766c}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow input{flex:1;min-width:0}
+input[type=text]{border:1px solid #cbdacf;border-radius:10px;padding:11px;background:white}
+.shopping{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+.shopping label{display:flex;align-items:center;gap:9px;padding:10px;background:#f0f6f1;border-radius:10px}
+.shopping input{width:18px;height:18px;accent-color:#217d63}
+.shopping .done span{text-decoration:line-through;opacity:.55}
+footer{text-align:center;color:#718279;font-size:.8rem;padding:16px}
+@media(min-width:560px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="eyebrow">YOUR FREE EVERYDAY MEAL PLANNER</div><h1>🥑 MealMate</h1><p>Less wondering. More enjoying.</p></header>
+<section class="panel">
+<h2>✨ What shall we eat?</h2><p class="muted">Choose a meal and let MealMate decide.</p>
+<div class="tabs" id="mealtypes">
+<button class="active" data-type="Dinner">🍝 Dinner</button><button data-type="Lunch">🥪 Lunch</button><button data-type="Breakfast">🍳 Breakfast</button>
+</div>
+<div class="suggestion"><div class="muted">Your meal suggestion</div><h3 id="mealname">Chicken pasta</h3><p class="muted" id="mealdesc">A comforting family favourite.</p></div>
+<button class="primary full" id="random">🎲 Give me another idea</button>
+</section>
+<section class="panel">
+<h2>📅 My weekly meal plan</h2><p class="muted">Tap a day to add the meal suggestion above.</p>
+<div class="days" id="days"></div>
+</section>
+<section class="panel">
+<h2>🛒 Shopping list</h2><p class="muted">Add the things you need. Tick them off as you shop.</p>
+<form class="addrow" id="addform"><input type="text" id="iteminput" placeholder="e.g. milk, pasta..." required aria-label="Shopping item"><button class="primary">Add</button></form>
+<div class="shopping" id="items"></div><button class="soft" id="clear" style="margin-top:12px">Clear completed items</button>
+</section>
+<footer>MealMate • Free meal planning for everyone</footer>
+</main>
+<script>
+const meals={
+ Breakfast:[['Porridge with banana','Warm, filling and simple.'],['Scrambled eggs on toast','A quick breakfast favourite.'],['Yoghurt and fruit','Easy and refreshing.'],['Breakfast pancakes','A weekend treat.']],
+ Lunch:[['Cheese toastie','Simple and comforting.'],['Chicken wraps','Easy to customise.'],['Jacket potato','Add your favourite topping.'],['Tomato pasta','Quick and budget-friendly.']],
+ Dinner:[['Chicken pasta','A comforting family favourite.'],['Sausage and mash','A classic dinner.'],['Spaghetti bolognese','A family-friendly favourite.'],['Homemade pizza','Choose your own toppings.'],['Chicken fajitas','Easy and colourful.'],['Cottage pie','A hearty meal.'],['Fish fingers and chips','An easy tea.'],['Vegetable curry and rice','A warming dinner.']]
+};
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let type='Dinner',choice=-1,plan={},items=[];
+try{plan=JSON.parse(localStorage.getItem('mm-plan')||'{}');items=JSON.parse(localStorage.getItem('mm-items')||'[]')}catch(e){}
+const save=()=>{localStorage.setItem('mm-plan',JSON.stringify(plan));localStorage.setItem('mm-items',JSON.stringify(items))};
+function pick(){const a=meals[type];let n=Math.floor(Math.random()*a.length);if(a.length>1&&n===choice)n=(n+1)%a.length;choice=n;document.querySelector('#mealname').textContent=a[n][0];document.querySelector('#mealdesc').textContent=a[n][1]}
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));pick()}));
+document.querySelector('#random').addEventListener('click',pick);
+function renderDays(){document.querySelector('#days').innerHTML=days.map(d=>`<div class="day"><strong>${d}</strong><p>${escapeHTML(plan[d]||'Not planned yet')}</p><button class="soft" data-day="${d}">Add suggestion</button></div>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{plan[b.dataset.day]=document.querySelector('#mealname').textContent;save();renderDays()}))}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderItems(){const el=document.querySelector('#items');el.innerHTML=items.length?items.map((it,i)=>`<label class="${it.done?'done':''}"><input type="checkbox" data-check="${i}" ${it.done?'checked':''}><span>${escapeHTML(it.name)}</span></label>`).join(''):'<p class="muted">Your shopping list is empty.</p>';document.querySelectorAll('[data-check]').forEach(c=>c.addEventListener('change',()=>{items[+c.dataset.check].done=c.checked;save();renderItems()}))}
+document.querySelector('#addform').addEventListener('submit',e=>{e.preventDefault();const input=document.querySelector('#iteminput');if(input.value.trim()){items.push({name:input.value.trim(),done:false});input.value='';save();renderItems()}});
+document.querySelector('#clear').addEventListener('click',()=>{items=items.filter(x=>!x.done);save();renderItems()});
+renderDays();renderItems();pick();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
